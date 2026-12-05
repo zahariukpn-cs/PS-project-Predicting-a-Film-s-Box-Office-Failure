@@ -1,0 +1,15 @@
+test,type,z,p_value,reject_H0,chi2
+H1: horror vs non-horror (2x budget),two-proportion z-test,-4.134671788494994,3.554622758599642e-05,True,
+H1: horror vs non-horror (strict),two-proportion z-test,-2.060765264525311,0.03932543982291315,True,
+H1 within budget Q1 (lowest),two-proportion z-test (Bonferroni),-0.2606793755809197,0.7943397721913493,False,
+H1 within budget Q2,two-proportion z-test (Bonferroni),-4.071378994844344,4.673563832722367e-05,True,
+H1 within budget Q3,two-proportion z-test (Bonferroni),-2.6760471278050995,0.007449616893232106,True,
+H1 within budget Q4 (highest),two-proportion z-test (Bonferroni),0.6381132685801508,0.5233999499005931,False,
+H2: month vs failure (2x budget),chi-square independence,,2.796184635583308e-15,True,93.94846662126537
+H2: month vs failure (strict),chi-square independence,,2.893223590037467e-20,True,118.99054049323567
+H2 within budget Q1 (lowest),chi-square independence (Bonferroni),,0.012851348558470393,False,23.97209853459087
+H2 within budget Q2,chi-square independence (Bonferroni),,0.0012730223484206508,True,30.603436952383678
+H2 within budget Q3,chi-square independence (Bonferroni),,1.747617275111867e-05,True,41.809192733589555
+H2 within budget Q4 (highest),chi-square independence (Bonferroni),,1.0016258813063533e-10,True,70.45355123198827
+Logistic regression: Horror coefficient,Wald z-test,-3.7054235301637726,0.00021103779496199304,True,
+Logistic regression: log10 budget coefficient,Wald z-test,9.653997683195076,4.727596602295083e-22,True,
