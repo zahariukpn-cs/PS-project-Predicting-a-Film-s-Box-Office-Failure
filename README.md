@@ -11,7 +11,7 @@
 Predicting a Film's Box Office Failure (Flop Prediction)
 
 ## Research Goal
-Identify film characteristics associated with box office failure and check whether logistic regression, using only information available before release, can distinguish films at risk of failure on held-out data.
+Identify film characteristics associated with box office failure using statistical hypothesis tests: whether horror films and the month of release are associated with the probability of failure.
 
 ## Dataset
 - Sources: [TMDB 5000](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata?resource=download) · [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset?select=movies_metadata.csv) · [IMDb Movies](https://www.kaggle.com/datasets/elvinrustam/imdb-movies-dataset) · [Popular TMDB (1,000 records)](https://www.kaggle.com/datasets/ursmaheshj/top-10000-popular-movies-tmdb-05-2023) · [Hollywood Hits and Flops](https://www.kaggle.com/datasets/sujaykapadnis/hollywood-hits-and-flops-2007-2023)
@@ -23,33 +23,30 @@ Identify film characteristics associated with box office failure and check wheth
 
 ## Methodology
 - Descriptive statistics and visualization (`film.ipynb`)
-- Hypothesis testing (`hypothesis_testing.ipynb`), significance level 0.05. Two types of tests are used:
-  - **z-test**: two-proportion z-test for H1 and post-hoc month comparisons; Wald z-test for logistic regression coefficients
-  - **Pearson chi-square test of independence** for H2
-- Each test is written in five steps: data, hypotheses, test statistic, rejection region, p-value
-- Sensitivity checks: stricter failure definition (gross < budget) and tests inside budget quartiles with Bonferroni correction
-- Logistic regression classifier with a stratified 75/25 train/test split, compared with a majority class baseline and a budget-only model
+- Hypothesis testing (`hypothesis_testing.ipynb`), significance level 0.05. Each hypothesis is checked with two methods:
+  - **Pearson chi-square test of independence**: is there any association between the feature and failure?
+  - **Logistic regression with Wald z-tests**: what is the direction of the association (sign of the coefficient), also with the budget held fixed
+- For H2 the regression uses 12 binary month features (0/1), and each coefficient shows whether a month has more (positive) or fewer (negative) failures than an average month
+- Each test is written in five steps: data, hypotheses, test statistic, rejection region, p-value. All formulas are given in the notebook
+- Sensitivity check: the chi-square tests are repeated with a stricter failure definition (gross < budget)
 
 ## Main Results
 | Test | Result |
 |---|---|
-| H1, two-proportion z-test | Horror films fail less often (42.6% vs 50.2%), z = -4.13, p < 0.001. Rejected H0. |
-| H1, strict definition | Same direction (27.0% vs 30.5%), z = -2.06, p = 0.039. Weaker evidence. |
-| H1, inside budget quartiles | Significant only in the 2nd and 3rd quartiles ($6m to $40m). No difference for the cheapest and the most expensive films. |
-| H1, logistic regression | Horror odds ratio 0.67, Wald z = -3.71, p < 0.001, with budget and other predictors fixed. |
-| H2, chi-square test | chi2 = 93.9, df = 11, p < 0.001, Cramér's V = 0.12 (weak association). Rejected H0. |
-| H2, post-hoc z-tests | June and July have lower failure rates, September higher (Bonferroni level 0.0042). |
-| H2, inside budget quartiles | Significant in 3 of 4 quartiles; the lowest quartile is just above the Bonferroni level. |
-| Classifier (test set) | Accuracy 0.61, ROC AUC 0.67, vs 0.51 accuracy for the majority class and AUC 0.53 for budget only. |
+| H1, chi-square (2 x 2) | Horror films fail less often (42.6% vs 50.2%), chi2 = 17.1, df = 1, p < 0.001. H0 rejected. Cramér's V = 0.05 (weak). |
+| H1, chi-square, strict definition | 27.0% vs 30.5%, chi2 = 4.25, p = 0.039. Same direction, weaker evidence. |
+| H1, logistic regression | Horror coefficient is negative: odds ratio 0.73 (z = -4.12), and 0.79 with log budget fixed (z = -3.10, p = 0.002). |
+| H2, chi-square (2 x 12) | chi2 = 93.9, df = 11, p < 0.001, Cramér's V = 0.12 (weak). H0 rejected; also with the strict definition. |
+| H2, logistic regression, 12 month features | Positive and significant: September, October. Negative and significant: June, July (Bonferroni level 0.0042). Same result with and without budget. |
 
 All tests show associations, not causal effects. See the Limitations section of `hypothesis_testing.ipynb`.
 
 ## Project Structure
 - `film.ipynb` - data integration, cleaning, descriptive statistics, figures
-- `hypothesis_testing.ipynb` - hypothesis tests, sensitivity checks, logistic regression
+- `hypothesis_testing.ipynb` - chi-square tests and logistic regression for H1 and H2
 - `data/raw_data/` - original Kaggle CSV files (not tracked, download from the links above)
 - `data/cleaned_data/` - cleaned datasets and descriptive tables
-- `results/` - tables with all test results, model metrics and coefficients
+- `results/` - tables with all test results and regression coefficients
 - `figures/` - visualizations
 - `reports/` - research reports
 
