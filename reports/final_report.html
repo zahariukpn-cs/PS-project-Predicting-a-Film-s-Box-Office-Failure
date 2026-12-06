@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predicting a Film's Box Office Failure: final report</title>
+<style>
+  @page { size: A4; margin: 1.6cm 1.7cm 1.6cm 1.7cm; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.9pt; line-height: 1.4; color: #111; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2pt 0; }
+  h2 { font-size: 12pt; margin: 10pt 0 3pt 0; border-bottom: 0.6pt solid #888; padding-bottom: 1pt; }
+  h3 { font-size: 10.5pt; margin: 6pt 0 2pt 0; }
+  h2, h3 { break-after: avoid; }
+  p { margin: 3pt 0; text-align: justify; }
+  .meta { font-size: 9pt; color: #333; margin-bottom: 4pt; }
+  table { border-collapse: collapse; margin: 4pt 0; width: 100%; }
+  th, td { border: 0.5pt solid #999; padding: 2pt 4pt; text-align: center; font-size: 9.7pt; }
+  th { background: #eee; }
+  td.l, th.l { text-align: left; }
+  .hyp td { text-align: left; padding: 3pt 6pt; line-height: 1.5; }
+  .hyp td.lab { width: 14%; font-weight: 600; background: #f6f6f6; }
+  .five td:first-child { width: 17%; text-align: left; font-weight: 600; background: #f6f6f6; }
+  .five td { text-align: left; }
+  .fig { text-align: center; margin: 3pt 0; }
+  .fig img { vertical-align: middle; }
+  .cap { font-size: 9.2pt; color: #333; text-align: center; margin: 1pt 0 4pt 0; }
+  .row { display: flex; gap: 8pt; align-items: flex-end; justify-content: center; }
+  .row > div { text-align: center; }
+  ul { margin: 2pt 0 2pt 14pt; padding: 0; }
+  li { margin: 1pt 0; }
+  .ref { font-size: 9.2pt; }
+  sub, sup { line-height: 0; font-size: 70%; }
+  .nb { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Predicting a Film's Box Office Failure</h1>
+<div class="meta">Final report, statistical research project (Probability Theory and Mathematical Statistics, 2nd year). Team: Maria-Daryna Zahariuk, Yuliana Ivanchenko, Artem Serhiychuk. December 2026. Code and outputs: <i>film.ipynb</i>, <i>hypothesis_testing.ipynb</i>.</div>
+
+<h2>1. Research topic and objective</h2>
+<p><b>Topic.</b> Box office failure of feature films. <b>Objective.</b> To find out whether two characteristics known before release, the genre (horror or not) and the release month, are associated with the probability that a film fails financially, using statistical hypothesis tests. The aim is to test associations, not to build a prediction model.</p>
+<p><b>Definition of failure.</b> Film <i>i</i> is a failure, <i>F<sub>i</sub></i> = 1, if its worldwide gross is below twice its production budget, and <i>F<sub>i</sub></i> = 0 otherwise. The factor 2 is a heuristic for marketing costs and the studio's share of revenue, so <i>F</i> is a proxy for underperformance, not accounting loss. As a sensitivity check we repeat the main tests with the stricter definition gross &lt; budget.</p>
+
+<h2>2. Data and exploratory analysis</h2>
+<p><b>Source.</b> Five public Kaggle datasets were standardized and merged into one row per film: <i>TMDB 5000 Movie Dataset</i>, <i>The Movies Dataset</i>, <i>IMDb Movies</i>, <i>Top 10000 popular Movies TMDB</i> and <i>Hollywood Hits and Flops [2007 - 2023]</i> (links in References). Films were matched by TMDB id, otherwise by normalized title and year without fuzzy matching. Financial fields come from TMDB and Hollywood Hits and Flops (the IMDb dataset has no verified currency, so it only supplies metadata). Records without a valid positive budget and worldwide gross were dropped, values outside $1,000&ndash;$600M (budget) and $1,000&ndash;$4bn (gross) were treated as invalid, and 3 films with an extreme ratio were removed. All amounts are nominal millions of US dollars. The final sample has <b>n = 6,868 films</b> (release years 1915&ndash;2023). Missing values were kept as missing, not set to zero: genre is missing for 101 films and release date for 1, so the tests use n = 6,767 (H1) and n = 6,867 (H2).</p>
+<p><b>Variables.</b> Budget, worldwide gross, runtime, IMDb rating (descriptive only, it is known after release), genres, release date; derived: gross-to-budget ratio, failure indicator <i>F</i>, horror indicator <i>H</i> (genre list contains Horror), release month <i>M</i> &isin; {1,&hellip;,12}.</p>
+
+<table class="nb">
+<tr><th class="l">Variable</th><th>n</th><th>mean</th><th>SD</th><th>median</th><th>IQR</th><th>skewness</th><th>excess kurtosis</th></tr>
+<tr><td class="l">Budget ($M)</td><td>6868</td><td>32.4</td><td>42.6</td><td>17.0</td><td>34.0</td><td>2.66</td><td>9.27</td></tr>
+<tr><td class="l">Worldwide gross ($M)</td><td>6868</td><td>93.1</td><td>181.0</td><td>30.3</td><td>89.5</td><td>5.03</td><td>40.10</td></tr>
+<tr><td class="l">Gross-to-budget ratio</td><td>6868</td><td>5.17</td><td>22.04</td><td>2.03</td><td>3.39</td><td>21.76</td><td>659.2</td></tr>
+<tr><td class="l">log<sub>10</sub> of gross-to-budget ratio</td><td>6868</td><td>0.21</td><td>0.71</td><td>&ndash;</td><td>&ndash;</td><td>&minus;1.05</td><td>3.18</td></tr>
+<tr><td class="l">Runtime (min)</td><td>6746</td><td>110.1</td><td>21.4</td><td>106</td><td>25</td><td>1.57</td><td>6.28</td></tr>
+<tr><td class="l">IMDb rating</td><td>4644</td><td>6.62</td><td>0.95</td><td>6.7</td><td>1.2</td><td>&minus;0.66</td><td>1.33</td></tr>
+</table>
+<p>The financial variables are extremely right-skewed with heavy tails (mean far above median; ratio skewness 21.8, kurtosis 659): a few blockbusters earn hundreds of times their budget. After the logarithm the ratio is much closer to symmetric (skewness &minus;1.05), so budget enters the regression as log<sub>10</sub>(budget). Gross and budget are strongly related (correlation of logarithms 0.64, Fig. 2), and the failure line gross = 2&times;budget cuts through the middle of the cloud: <b>49.2% of films are failures</b> (29.9% under the strict definition), so the outcome is well balanced.</p>
+
+<div class="fig nb"><img src="../figures/gross_to_budget_ratio_distribution.png" style="width:16.4cm"><div class="cap">Fig. 1. Gross-to-budget ratio, original and log scale.</div></div>
+<div class="fig nb"><img src="../figures/budget_vs_gross.png" style="width:11cm"><div class="cap">Fig. 2. Budget vs gross (log axes); dashed: gross = 2&times;budget.</div></div>
+
+<h3>What the exploration suggests</h3>
+<ul>
+<li><b>Genre.</b> Horror is 827 of 6,767 films with known genre. Its failure rate is 352/827 = 42.6% against 2,984/5,940 = 50.2% for other films, and its median budget is half as large ($9M vs $19M). This motivates H1 and a control for budget.</li>
+<li><b>Release month.</b> The number of films per month is uneven (434 in January, 761 in September) and the failure rate varies from 39.2% (June) to 60.6% (September), see Table 3. Median budget also varies by month ($12.5M in January, $24M in December). This motivates H2 and, again, a control for budget.</li>
+</ul>
+
+<h2>3. Hypotheses</h2>
+<p><b>Research questions in words.</b> <b>Q1:</b> Do horror films have a different probability of box office failure from other films? <b>Q2:</b> Does the probability of failure depend on the month of theatrical release?</p>
+<p><b>In statistical terms.</b> Films are treated as independent observations; <i>p</i> = <i>P</i>(<i>F</i>=1); <i>D<sub>m</sub></i> &isin; {0,1} marks release in month <i>m</i>. Each hypothesis is stated twice, once for the chi-square test (independence in a contingency table) and once for the regression (a coefficient).</p>
+<table class="hyp nb">
+<tr><th colspan="2" class="l">H1 (genre): are horror films' failure probabilities different?</th></tr>
+<tr><td class="lab">Chi-square</td><td><i>H</i><sub>0</sub>: <i>P</i>(<i>F</i>=1 | horror) = <i>P</i>(<i>F</i>=1 | not horror), i.e. <i>p<sub>ij</sub></i> = <i>p<sub>i&middot;</sub> q<sub>&middot;j</sub></i> in the 2&times;2 table.<br><i>H</i><sub>1</sub>: genre and failure are not independent.</td></tr>
+<tr><td class="lab">Regression</td><td>ln(<i>p</i> / (1 &minus; <i>p</i>)) = <i>a</i> + <i>b</i><sub>1</sub>&middot;Horror + <i>b</i><sub>2</sub>&middot;log<sub>10</sub>(budget).<br><i>H</i><sub>0</sub>: <i>b</i><sub>1</sub> = 0 against <i>H</i><sub>1</sub>: <i>b</i><sub>1</sub> &ne; 0.</td></tr>
+</table>
+<table class="hyp nb">
+<tr><th colspan="2" class="l">H2 (release month): does the failure probability depend on the month?</th></tr>
+<tr><td class="lab">Chi-square</td><td><i>H</i><sub>0</sub>: <i>P</i>(<i>F</i>=1 | <i>M</i>=1) = &hellip; = <i>P</i>(<i>F</i>=1 | <i>M</i>=12), i.e. <i>p<sub>ij</sub></i> = <i>p<sub>i&middot;</sub> q<sub>&middot;j</sub></i> in the 2&times;12 table.<br><i>H</i><sub>1</sub>: month and failure are not independent.</td></tr>
+<tr><td class="lab">Regression</td><td>ln(<i>p</i> / (1 &minus; <i>p</i>)) = <i>a</i> + <i>b</i><sub>1</sub><i>D</i><sub>1</sub> + &hellip; + <i>b</i><sub>12</sub><i>D</i><sub>12</sub> + <i>b</i><sub>budget</sub>&middot;(log<sub>10</sub>(budget) &minus; its mean), with <i>b</i><sub>1</sub> + &hellip; + <i>b</i><sub>12</sub> = 0.<br>For each month <i>m</i>: <i>H</i><sub>0</sub>: <i>b<sub>m</sub></i> = 0 against <i>H</i><sub>1</sub>: <i>b<sub>m</sub></i> &ne; 0.</td></tr>
+</table>
+<p>Significance level &alpha; = 0.05; for the 12 month coefficients &alpha;* = 0.05/12 &asymp; 0.0042. The sign of <i>b</i> gives the direction: positive means more failures.</p>
+
+<h2>4. Selected tests and their relevance</h2>
+<p>Every test is written in the five steps of the course: data, hypotheses, test statistic, rejection region <i>C<sub>&alpha;</sub></i>, <i>p</i>-value (results in Section 5, formulas and code in the notebook).</p>
+
+<h3>4.1 Pearson chi-square test of independence</h3>
+<p>The data form an <i>R</i>&times;<i>C</i> table of counts <i>o<sub>ij</sub></i> (failure vs not, by genre or month). Under independence the expected count is <i>e<sub>ij</sub></i> = <i>o<sub>i&middot;</sub> o<sub>&middot;j</sub></i> / <i>n</i>, and the statistic is
+<i>t</i> = &Sigma;<sub><i>i,j</i></sub> (<i>o<sub>ij</sub></i> &minus; <i>e<sub>ij</sub></i>)<sup>2</sup> / <i>e<sub>ij</sub></i>, approximately &chi;<sup>2</sup><sub><i>r</i></sub> with <i>r</i> = <i>k</i> &minus; 1 &minus; |&Theta;| = (<i>R</i>&minus;1)(<i>C</i>&minus;1) under <i>H</i><sub>0</sub> (<i>r</i> = 1 for H1, <i>r</i> = 11 for H2). It is large when the data depart from independence, so <i>C<sub>&alpha;</sub></i> = {<i>t</i> &ge; &chi;<sup>2</sup><sub><i>r</i>,1&minus;&alpha;</sub>} and <i>p</i>(<i>x</i>) = 1 &minus; <i>F</i><sub>&chi;<sup>2</sup><sub><i>r</i></sub></sub>(<i>t</i>(<i>x</i>)). <b>Relevance.</b> It tests exactly the independence hypotheses H1 and H2, makes no assumption about the shape of the effect and handles all 12 months in one test. The approximation needs <i>e<sub>ij</sub></i> &ge; 5: the smallest expected count is 407.7 in H1 and 213.7 in H2. It does not give direction, so we report Cramér's <i>V</i> = &radic;(<i>t</i> / (<i>n</i>(min(<i>R</i>,<i>C</i>) &minus; 1))) as effect size (not in the course, a rescaling of <i>t</i> to [0,1]).</p>
+
+<h3>4.2 Logistic regression with Wald tests (not in the course)</h3>
+<p><b>What it does.</b> It extends the course regression <i>Y</i> = <i>a</i> + <i>b</i><sub>1</sub><i>x</i><sub>1</sub> + &hellip; + &epsilon; to a 0/1 outcome. A straight line for <i>F</i> can give probabilities outside [0,1], so the linear part models the log-odds instead: ln(<i>p<sub>i</sub></i>/(1&minus;<i>p<sub>i</sub></i>)) = <i>a</i> + <i>b</i><sub>1</sub><i>x<sub>i</sub></i><sub>1</sub> + &hellip; + <i>b<sub>k</sub>x<sub>ik</sub></i>, i.e. <i>p<sub>i</sub></i> = 1/(1 + e<sup>&minus;(<i>a</i>+<i>b</i><sub>1</sub><i>x<sub>i</sub></i><sub>1</sub>+&hellip;)</sup>) &isin; (0,1). Then e<sup><i>b<sub>j</sub></i></sup> is the factor by which the odds <i>p</i>/(1&minus;<i>p</i>) of failure change when <i>x<sub>j</sub></i> grows by 1 (odds ratio): <i>b<sub>j</sub></i> &gt; 0 means a higher failure chance.</p>
+<p><b>Why it works.</b> Each <i>F<sub>i</sub></i> is Bernoulli(<i>p<sub>i</sub></i>) with <i>p<sub>i</sub></i> = <i>p<sub>i</sub></i>(&theta;), &theta; = (<i>a</i>, <i>b</i><sub>1</sub>, &hellip;). The parameters are estimated by maximum likelihood: lik(&theta;) = &prod;<sub><i>i</i></sub> <i>p<sub>i</sub></i><sup><i>F<sub>i</sub></i></sup>(1&minus;<i>p<sub>i</sub></i>)<sup>1&minus;<i>F<sub>i</sub></i></sup> and &theta;&#770; = arg max lik(&theta;), found numerically (no closed formula, unlike least squares). For large <i>n</i> the MLE is approximately normal, so under <i>H</i><sub>0</sub>: <i>b<sub>j</sub></i> = 0 the Wald statistic <i>z</i> = <i>b&#770;<sub>j</sub></i> / SE(<i>b&#770;<sub>j</sub></i>) is approximately N(0,1), with <i>C<sub>&alpha;</sub></i> = {|<i>z</i>| &ge; 1.96} and <i>p</i>(<i>x</i>) = 2(1 &minus; &Phi;(|<i>z</i>(<i>x</i>)|)). For a single 0/1 feature the model reproduces the 2&times;2 table: e<sup><i>b&#770;</i><sub>1</sub></sup> equals the cross-product ratio (352/475)/(2984/2956) = 0.734, which we checked in the code.</p>
+<p><b>Relevance.</b> The chi-square test says <i>whether</i> there is an association; the regression gives its <i>direction and size</i> (sign and odds ratio of <i>b</i>) and, with log<sub>10</sub>(budget) in the model, compares films <i>of the same budget</i>. That matters here because budgets differ by genre and month (Section 2) and larger budgets fail more often (<i>b</i><sub>2</sub> = 0.22, <i>z</i> = 6.05 in the horror model). For H2 the 12 features add up to the intercept, so we fit one log-odds per month and report <i>b&#770;<sub>m</sub></i> = <i>a&#770;<sub>m</sub></i> &minus; mean(<i>a&#770;</i>): the deviation of month <i>m</i> from an average month, so that &Sigma;<i>b&#770;<sub>m</sub></i> = 0 and the sign is directly interpretable.</p>
+<p><b>Bonferroni correction (not in the course).</b> Twelve month tests at level 0.05 would give a false rejection with probability up to 1 &minus; 0.95<sup>12</sup> &asymp; 0.46. Since <i>P</i>(&cup;<i>A<sub>m</sub></i>) &le; &Sigma;<i>P</i>(<i>A<sub>m</sub></i>), testing each month at &alpha;* = 0.05/12 keeps the overall probability of any false rejection below 0.05.</p>
+<p><b>Assumptions and caveats.</b> Films are assumed independent (sequels of one franchise may not be); asymptotic approximations are reliable with n &asymp; 6,800; the sample is not random (Section 5).</p>
+
+<h2>5. Results and conclusions</h2>
+<h3>5.1 H1: horror films</h3>
+<table class="five nb">
+<tr><td>1. Data</td><td>(<i>H<sub>i</sub></i>, <i>F<sub>i</sub></i>), <i>n</i> = 6,767 films, 2&times;2 table: horror 475 not failed / 352 failed; other 2,956 / 2,984.</td></tr>
+<tr><td>2. Hypotheses</td><td><i>H</i><sub>0</sub>: genre and failure independent (<i>p<sub>ij</sub></i> = <i>p<sub>i&middot;</sub> q<sub>&middot;j</sub></i>); <i>H</i><sub>1</sub>: not independent.</td></tr>
+<tr><td>3. Statistic</td><td><i>t</i> = &Sigma;(<i>o</i>&minus;<i>e</i>)<sup>2</sup>/<i>e</i> = <b>17.10</b>, <i>r</i> = 1 (cell contributions: 7.4 and 7.6 for horror).</td></tr>
+<tr><td>4. Rejection region</td><td><i>C</i><sub>0.05</sub> = {<i>t</i> &ge; &chi;<sup>2</sup><sub>1,0.95</sub> = 3.84}; 17.10 &isin; <i>C</i><sub>0.05</sub>.</td></tr>
+<tr><td>5. p-value</td><td><i>p</i> = 3.6&middot;10<sup>&minus;5</sup>. <b>Reject <i>H</i><sub>0</sub></b>. Cramér's <i>V</i> = 0.050 (weak). Strict definition: 27.0% vs 30.5%, <i>t</i> = 4.25, <i>p</i> = 0.039, same direction.</td></tr>
+</table>
+<table class="five nb">
+<tr><td>Wald test, 1&ndash;2</td><td>Data: same films, logistic model. <i>H</i><sub>0</sub>: <i>b</i><sub>1</sub> = 0 against <i>H</i><sub>1</sub>: <i>b</i><sub>1</sub> &ne; 0.</td></tr>
+<tr><td>3. Statistic</td><td><i>z</i> = <i>b&#770;</i><sub>1</sub>/SE: <b>&minus;4.12</b> (model with horror only, <i>b&#770;</i><sub>1</sub> = &minus;0.309); <b>&minus;3.10</b> (with log<sub>10</sub> budget, <i>b&#770;</i><sub>1</sub> = &minus;0.236).</td></tr>
+<tr><td>4. Rejection region</td><td><i>C</i><sub>0.05</sub> = {|<i>z</i>| &ge; 1.96}; both values lie in it.</td></tr>
+<tr><td>5. p-value</td><td><i>p</i> = 3.7&middot;10<sup>&minus;5</sup> and <b>0.0019</b>. <b>Reject <i>H</i><sub>0</sub></b>. Odds ratio 0.73 (95% CI 0.63&ndash;0.85) and, at the same budget, <b>0.79 (0.68&ndash;0.92)</b>.</td></tr>
+</table>
+<p><b>Conclusion H1.</b> <i>H</i><sub>0</sub> is rejected by both tests. Horror films fail less often (42.6% vs 50.2%), and the difference does not disappear when budget is held fixed, so it is not explained only by their smaller budgets. The association is weak (<i>V</i> = 0.05).</p>
+
+<h3>5.2 H2: release month</h3>
+<table class="five nb">
+<tr><td>1. Data</td><td>(<i>M<sub>i</sub></i>, <i>F<sub>i</sub></i>), <i>n</i> = 6,867 films, 2&times;12 table of counts.</td></tr>
+<tr><td>2. Hypotheses</td><td><i>H</i><sub>0</sub>: month and failure independent; <i>H</i><sub>1</sub>: not independent.</td></tr>
+<tr><td>3. Statistic</td><td><i>t</i> = <b>93.95</b>, <i>r</i> = 11. Largest contributions: September (19.3 + 19.9), June (11.5 + 11.8), July (6.6 + 6.8).</td></tr>
+<tr><td>4. Rejection region</td><td><i>C</i><sub>0.05</sub> = {<i>t</i> &ge; &chi;<sup>2</sup><sub>11,0.95</sub> = 19.68}; 93.95 &isin; <i>C</i><sub>0.05</sub>.</td></tr>
+<tr><td>5. p-value</td><td><i>p</i> = 2.8&middot;10<sup>&minus;15</sup>. <b>Reject <i>H</i><sub>0</sub></b>. Cramér's <i>V</i> = 0.117 (weak). Strict definition: <i>t</i> = 118.99, <i>p</i> = 2.9&middot;10<sup>&minus;20</sup>, also rejected.</td></tr>
+</table>
+<table class="five nb">
+<tr><td>Wald tests, 1&ndash;2</td><td>Data: the same films, 12 month features and log<sub>10</sub> budget. For each <i>m</i>: <i>H</i><sub>0</sub>: <i>b<sub>m</sub></i> = 0 against <i>H</i><sub>1</sub>: <i>b<sub>m</sub></i> &ne; 0.</td></tr>
+<tr><td>3. Statistic</td><td><i>z<sub>m</sub></i> = <i>b&#770;<sub>m</sub></i>/SE(<i>b&#770;<sub>m</sub></i>), values in Table 3.</td></tr>
+<tr><td>4. Rejection region</td><td>12 tests: <i>C</i><sub>&alpha;*</sub> = {|<i>z</i>| &ge; 2.87}, &alpha;* = 0.05/12 &asymp; 0.0042.</td></tr>
+<tr><td>5. p-value</td><td><i>p<sub>m</sub></i> = 2(1 &minus; &Phi;(|<i>z<sub>m</sub></i>|)), compared with &alpha;* (Table 3).</td></tr>
+</table>
+
+<table class="nb" style="font-size:9.2pt">
+<tr><th class="l">Table 3</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th></tr>
+<tr><td class="l">films</td><td>434</td><td>488</td><td>545</td><td>489</td><td>521</td><td>579</td><td>539</td><td>603</td><td>761</td><td>654</td><td>551</td><td>703</td></tr>
+<tr><td class="l">failure rate</td><td>.498</td><td>.504</td><td>.497</td><td>.519</td><td>.457</td><td>.392</td><td>.414</td><td>.509</td><td>.606</td><td>.544</td><td>.486</td><td>.447</td></tr>
+<tr><td class="l"><i>b&#770;<sub>m</sub></i></td><td>0.07</td><td>0.06</td><td>0.02</td><td>0.13</td><td>&minus;0.14</td><td><b>&minus;0.42</b></td><td><b>&minus;0.33</b></td><td>0.09</td><td><b>0.51</b></td><td><b>0.24</b></td><td>&minus;0.04</td><td>&minus;0.21</td></tr>
+<tr><td class="l"><i>z<sub>m</sub></i></td><td>0.80</td><td>0.73</td><td>0.26</td><td>1.52</td><td>&minus;1.64</td><td>&minus;5.07</td><td>&minus;3.91</td><td>1.19</td><td>6.99</td><td>3.20</td><td>&minus;0.52</td><td>&minus;2.83</td></tr>
+<tr><td class="l"><i>p<sub>m</sub></i></td><td>0.42</td><td>0.47</td><td>0.79</td><td>0.13</td><td>0.10</td><td>4&middot;10<sup>&minus;7</sup></td><td>9&middot;10<sup>&minus;5</sup></td><td>0.24</td><td>3&middot;10<sup>&minus;12</sup></td><td>0.0014</td><td>0.61</td><td>0.0046</td></tr>
+<tr><td class="l">odds ratio e<sup><i>b&#770;</i></sup></td><td>1.08</td><td>1.07</td><td>1.02</td><td>1.14</td><td>0.87</td><td>0.66</td><td>0.72</td><td>1.10</td><td>1.66</td><td>1.28</td><td>0.96</td><td>0.81</td></tr>
+</table>
+<div class="cap" style="margin-top:0">Table 3. Release month: counts, failure rate and logistic coefficients with budget fixed (bold: significant at 0.0042). Positive <i>b&#770;</i> = more failures than an average month.</div>
+
+<div class="fig nb"><img src="../figures/h2_month_coefficients.png" style="width:15.5cm"><div class="cap">Fig. 3. <i>b&#770;<sub>m</sub></i> with Bonferroni intervals (red: more failures, green: fewer).</div></div>
+<div class="fig nb"><img src="../figures/h1_logistic_regression.png" style="width:11cm"><div class="cap">Fig. 4. H1: estimated failure probability at the same budget.</div></div>
+
+<p><b>Conclusion H2.</b> <i>H</i><sub>0</sub> is rejected by the chi-square test (also under the strict definition), so release month and failure are associated, with weak strength (<i>V</i> = 0.12). The regression shows the direction: <b>September</b> (odds ratio 1.66) and <b>October</b> (1.28) have significantly more failures than an average month, <b>June</b> (0.66) and <b>July</b> (0.72) significantly fewer. December (<i>p</i> = 0.0046) is just above the Bonferroni level and is not called significant; the other months do not differ from the average. The model without budget gives the same signs and the same significant months, so the pattern is not explained by different budgets in different months.</p>
+
+<h3>5.3 Overall takeaways and limitations</h3>
+<ul>
+<li>Both hypotheses are supported: failure is associated with genre (horror fails less) and with release month (June and July have fewer failures, September and October more). All effects are statistically clear but small (Cramér's <i>V</i> 0.05 and 0.12), so genre and month alone say little about whether a particular film will fail.</li>
+<li>Budget is related to failure in the same direction everywhere: a tenfold larger budget multiplies the failure odds by about 1.25 (horror model) to 1.3 (month model, <i>b&#770;</i> = 0.27, <i>z</i> = 7.25).</li>
+<li><b>Associations, not causes.</b> Possible reasons, such as higher audience demand in summer, are not tested here.</li>
+<li><b>Sample.</b> Only films with publicly reported budget and gross are included, mostly commercially visible films, so the results may not hold for all films. Amounts are nominal (no inflation adjustment); franchise films may violate independence; a film can have several genres, so &ldquo;not horror&rdquo; is a mixed group; the 2&times;budget threshold is a heuristic (with the stricter threshold the H1 evidence weakens to <i>p</i> = 0.039, the H2 conclusion does not change).</li>
+</ul>
+
+<h2>References</h2>
+<p class="ref"><b>Data.</b> (1) TMDB 5000 Movie Dataset, kaggle.com/datasets/tmdb/tmdb-movie-metadata. (2) The Movies Dataset, kaggle.com/datasets/rounakbanik/the-movies-dataset. (3) IMDb Movies, kaggle.com/datasets/elvinrustam/imdb-movies-dataset. (4) Top 10000 popular Movies TMDB, kaggle.com/datasets/ursmaheshj/top-10000-popular-movies-tmdb-05-2023. (5) Hollywood Hits and Flops [2007 - 2023], kaggle.com/datasets/sujaykapadnis/hollywood-hits-and-flops-2007-2023.<br>
+<b>Methods.</b> Lecture course <i>Probability Theory and Mathematical Statistics</i>: hypothesis testing, maximum likelihood estimation, Pearson chi-square test, linear regression. Logistic regression, the Wald test and the Bonferroni correction are outside the course and are explained in Section 4.<br>
+<b>Code.</b> All numbers in this report are produced by <i>hypothesis_testing.ipynb</i> (tests, including the supporting numbers at the end) and <i>film.ipynb</i> (data integration and exploration).</p>
+
+</body>
+</html>

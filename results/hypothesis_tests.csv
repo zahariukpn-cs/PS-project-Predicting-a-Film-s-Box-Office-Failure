@@ -1,19 +1,19 @@
 hypothesis,test,statistic,value,p_value,reject_H0
-H1,"Chi-square, horror x failure",chi2,17.095510798576388,3.5546227585996484e-05,True
-H1,"Chi-square, horror x failure (strict)",chi2,4.2467534754740806,0.03932543982291302,True
-H1,"Logistic regression Model 1, Horror coefficient",z,-4.12346828507048,3.7320986714755206e-05,True
-H1,"Logistic regression Model 2, Horror coefficient",z,-3.1018829153900356,0.001922939980621588,True
-H2,"Chi-square, month x failure",chi2,93.94846662126537,2.796184635583308e-15,True
-H2,"Chi-square, month x failure (strict)",chi2,118.99054049323567,2.893223590037467e-20,True
-H2,"Logistic regression Model B, Jan coefficient",z,0.797858171735398,0.4249527990870984,False
-H2,"Logistic regression Model B, Feb coefficient",z,0.7286056938286909,0.46624289458246715,False
-H2,"Logistic regression Model B, Mar coefficient",z,0.26494641839042843,0.7910507389678867,False
-H2,"Logistic regression Model B, Apr coefficient",z,1.5216066415109515,0.12810767242047794,False
-H2,"Logistic regression Model B, May coefficient",z,-1.6350334530153554,0.10204203500707575,False
-H2,"Logistic regression Model B, Jun coefficient",z,-5.071003409555551,3.957236819508041e-07,True
-H2,"Logistic regression Model B, Jul coefficient",z,-3.91114304555141,9.186034378212613e-05,True
-H2,"Logistic regression Model B, Aug coefficient",z,1.185098887408478,0.2359783509344877,False
-H2,"Logistic regression Model B, Sep coefficient",z,6.991775863079868,2.714282782232679e-12,True
-H2,"Logistic regression Model B, Oct coefficient",z,3.195907564425035,0.0013939176072444801,True
-H2,"Logistic regression Model B, Nov coefficient",z,-0.5156222317571503,0.6061182798588807,False
-H2,"Logistic regression Model B, Dec coefficient",z,-2.8316627230461267,0.004630666494346872,False
+H1,"Chi-square, horror x failure",t,17.095510798576388,3.554622758599652e-05,True
+H1,"Chi-square, horror x failure (strict)",t,4.2467534754740806,0.039325439822913,True
+H1,"Logistic regression Model 1, Horror coefficient",z,-4.123468285070207,3.7320986714799414e-05,True
+H1,"Logistic regression Model 2, Horror coefficient",z,-3.1018829153900276,0.0019229399806216401,True
+H2,"Chi-square, month x failure",t,93.94846662126537,2.796184635583309e-15,True
+H2,"Chi-square, month x failure (strict)",t,118.99054049323567,2.893223590037488e-20,True
+H2,"Logistic regression Model B, Jan coefficient",z,0.7978581717353982,0.42495279908709827,False
+H2,"Logistic regression Model B, Feb coefficient",z,0.7286056938286914,0.4662428945824668,False
+H2,"Logistic regression Model B, Mar coefficient",z,0.2649464183904282,0.7910507389678869,False
+H2,"Logistic regression Model B, Apr coefficient",z,1.521606641510951,0.12810767242047796,False
+H2,"Logistic regression Model B, May coefficient",z,-1.6350334530153572,0.10204203500707537,False
+H2,"Logistic regression Model B, Jun coefficient",z,-5.0710034095555505,3.957236819508063e-07,True
+H2,"Logistic regression Model B, Jul coefficient",z,-3.911143045551407,9.186034378212712e-05,True
+H2,"Logistic regression Model B, Aug coefficient",z,1.1850988874084785,0.23597835093448782,False
+H2,"Logistic regression Model B, Sep coefficient",z,6.991775863079864,2.714282782232757e-12,True
+H2,"Logistic regression Model B, Oct coefficient",z,3.195907564425041,0.001393917607244452,True
+H2,"Logistic regression Model B, Nov coefficient",z,-0.5156222317571506,0.6061182798588804,False
+H2,"Logistic regression Model B, Dec coefficient",z,-2.8316627230461253,0.004630666494346889,False
