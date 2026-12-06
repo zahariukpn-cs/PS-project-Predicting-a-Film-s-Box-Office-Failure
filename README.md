@@ -22,8 +22,8 @@ Identify film characteristics associated with box office failure using statistic
 2. **H2.** Box office failure is associated with the month of theatrical release.
 
 ## Methodology
-- Descriptive statistics and visualization (`film.ipynb`)
-- Hypothesis testing (`hypothesis_testing.ipynb`), significance level 0.05. Each hypothesis is checked with two methods:
+- Descriptive statistics and visualization (`final_notebook.ipynb`, Part 1; working copy `film.ipynb`)
+- Hypothesis testing (`final_notebook.ipynb`, Part 2; working copy `hypothesis_testing.ipynb`), significance level 0.05. Each hypothesis is checked with two methods:
   - **Pearson chi-square test of independence** (statistic t): is there any association between the feature and failure?
   - **Logistic regression with Wald z-tests** (outside the course, explained in the notebook): what is the direction of the association (sign of the coefficient b), also with the budget held fixed
 - For H2 the regression uses 12 binary month features (0/1), and each coefficient b_m shows whether a month has more (positive) or fewer (negative) failures than an average month (the coefficients sum to zero)
@@ -39,11 +39,12 @@ Identify film characteristics associated with box office failure using statistic
 | H2, chi-square (2 x 12) | t = 93.9, r = 11, p < 0.001, Cramér's V = 0.12 (weak). H0 rejected; also with the strict definition. |
 | H2, logistic regression, 12 month features (b_m) | Positive and significant: September, October. Negative and significant: June, July (Bonferroni level 0.0042). Same result with and without budget. |
 
-All tests show associations, not causal effects. See the Limitations section of `hypothesis_testing.ipynb`.
+All tests show associations, not causal effects. See the Limitations section of `final_notebook.ipynb`.
 
 ## Project Structure
-- `film.ipynb` - data integration, cleaning, descriptive statistics, figures
-- `hypothesis_testing.ipynb` - chi-square tests and logistic regression for H1 and H2
+- `final_notebook.ipynb` - the notebook submitted with the report: Part 1 (data integration, cleaning, descriptive statistics, figures) and Part 2 (chi-square tests and logistic regression for H1 and H2), with saved outputs
+- `film.ipynb`, `hypothesis_testing.ipynb` - the two working notebooks that `final_notebook.ipynb` combines
+- `reports/final_report.pdf` - final report (source: `reports/final_report.html`)
 - `data/raw_data/` - original Kaggle CSV files (not tracked, download from the links above)
 - `data/cleaned_data/` - cleaned datasets and descriptive tables
 - `results/` - tables with all test results and regression coefficients
@@ -76,8 +77,8 @@ The primary threshold is used for hypothesis testing, while the stricter criteri
 
 ## How to Run
 1. Install dependencies: `pip install -r requirements.txt`
-2. To rebuild the cleaned data, put the raw CSV files into `data/raw_data/` and run `film.ipynb`.
-3. Run `hypothesis_testing.ipynb`. It only needs `data/cleaned_data/movies_analysis_ready.csv`.
+2. To rebuild the cleaned data, put the raw CSV files into `data/raw_data/` and run Part 1 of `final_notebook.ipynb` (or `film.ipynb`).
+3. Run Part 2 of `final_notebook.ipynb` (or `hypothesis_testing.ipynb`). It only needs `data/cleaned_data/movies_analysis_ready.csv`.
 
 ## Ideas for Further Analysis
 1. Do horror films succeed even with small budgets? (partly answered by H1)

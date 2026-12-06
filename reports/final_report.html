@@ -35,7 +35,7 @@
 <body>
 
 <h1>Predicting a Film's Box Office Failure</h1>
-<div class="meta">Final report, statistical research project (Probability Theory and Mathematical Statistics, 2nd year). Team: Maria-Daryna Zahariuk, Yuliana Ivanchenko, Artem Serhiychuk. December 2026. Code and outputs: <i>film.ipynb</i>, <i>hypothesis_testing.ipynb</i>.</div>
+<div class="meta">Final report, statistical research project (Probability Theory and Mathematical Statistics, 2nd year). Team: Maria-Daryna Zahariuk, Yuliana Ivanchenko, Artem Serhiychuk. December 2026. Code and outputs: <i>final_notebook.ipynb</i>.</div>
 
 <h2>1. Research topic and objective</h2>
 <p><b>Topic.</b> Box office failure of feature films. <b>Objective.</b> To find out whether two characteristics known before release, the genre (horror or not) and the release month, are associated with the probability that a film fails financially, using statistical hypothesis tests. The aim is to test associations, not to build a prediction model.</p>
@@ -81,7 +81,7 @@
 <p>Significance level &alpha; = 0.05; for the 12 month coefficients &alpha;* = 0.05/12 &asymp; 0.0042. The sign of <i>b</i> gives the direction: positive means more failures.</p>
 
 <h2>4. Selected tests and their relevance</h2>
-<p>Every test is written in the five steps of the course: data, hypotheses, test statistic, rejection region <i>C<sub>&alpha;</sub></i>, <i>p</i>-value (results in Section 5, formulas and code in the notebook).</p>
+<p>Every test is written in the five steps of the course: data, hypotheses, test statistic, rejection region <i>C<sub>&alpha;</sub></i>, <i>p</i>-value (results in Section 5, formulas and code in Part 2 of the notebook).</p>
 
 <h3>4.1 Pearson chi-square test of independence</h3>
 <p>The data form an <i>R</i>&times;<i>C</i> table of counts <i>o<sub>ij</sub></i> (failure vs not, by genre or month). Under independence the expected count is <i>e<sub>ij</sub></i> = <i>o<sub>i&middot;</sub> o<sub>&middot;j</sub></i> / <i>n</i>, and the statistic is
@@ -153,7 +153,7 @@
 <h2>References</h2>
 <p class="ref"><b>Data.</b> (1) TMDB 5000 Movie Dataset, kaggle.com/datasets/tmdb/tmdb-movie-metadata. (2) The Movies Dataset, kaggle.com/datasets/rounakbanik/the-movies-dataset. (3) IMDb Movies, kaggle.com/datasets/elvinrustam/imdb-movies-dataset. (4) Top 10000 popular Movies TMDB, kaggle.com/datasets/ursmaheshj/top-10000-popular-movies-tmdb-05-2023. (5) Hollywood Hits and Flops [2007 - 2023], kaggle.com/datasets/sujaykapadnis/hollywood-hits-and-flops-2007-2023.<br>
 <b>Methods.</b> Lecture course <i>Probability Theory and Mathematical Statistics</i>: hypothesis testing, maximum likelihood estimation, Pearson chi-square test, linear regression. Logistic regression, the Wald test and the Bonferroni correction are outside the course and are explained in Section 4.<br>
-<b>Code.</b> All numbers in this report are produced by <i>hypothesis_testing.ipynb</i> (tests, including the supporting numbers at the end) and <i>film.ipynb</i> (data integration and exploration).</p>
+<b>Code.</b> All numbers in this report are produced by <i>final_notebook.ipynb</i>: Part 1 (data integration and exploration) and Part 2 (tests, including the supporting numbers at the end).</p>
 
 </body>
 </html>
