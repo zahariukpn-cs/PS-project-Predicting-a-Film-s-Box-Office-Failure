@@ -25,7 +25,7 @@ Identify film characteristics associated with box office failure using statistic
 - Descriptive statistics and visualization (`final_notebook.ipynb`, Part 1; working copy `film.ipynb`)
 - Hypothesis testing (`final_notebook.ipynb`, Part 2; working copy `hypothesis_testing.ipynb`), significance level 0.05. Each hypothesis is checked with two methods:
   - **Pearson chi-square test of independence** (statistic t): is there any association between the feature and failure?
-  - **Logistic regression with Wald z-tests** (outside the course, explained in the notebook): what is the direction of the association (sign of the coefficient b), also with the budget held fixed
+  - **Logistic regression with Wald z-tests** (explained in the notebook): what is the direction of the association (sign of the coefficient b), also with the budget held fixed
 - For H2 the regression uses 12 binary month features (0/1), and each coefficient b_m shows whether a month has more (positive) or fewer (negative) failures than an average month (the coefficients sum to zero)
 - Each test is written in five steps: data, hypotheses, test statistic, rejection region, p-value. All formulas are given in the notebook, with the notation of the course (H0, H1, C_alpha, p(x), statistic t with o_ij and e_ij, degrees of freedom r, regression parameters a and b, lik(theta))
 - Sensitivity check: the chi-square tests are repeated with a stricter failure definition (gross < budget)
@@ -33,10 +33,10 @@ Identify film characteristics associated with box office failure using statistic
 ## Main Results
 | Test | Result |
 |---|---|
-| H1, chi-square (2 x 2) | Horror films fail less often (42.6% vs 50.2%), t = 17.1, r = 1, p < 0.001. H0 rejected. Cramér's V = 0.05 (weak). |
+| H1, chi-square (2 x 2) | Horror films fail less often (42.6% vs 50.2%), t = 17.1, r = 1, p < 0.001. H0 rejected. |
 | H1, chi-square, strict definition | 27.0% vs 30.5%, t = 4.25, p = 0.039. Same direction, weaker evidence. |
 | H1, logistic regression | Horror coefficient b_1 is negative: odds ratio 0.73 (z = -4.12), and 0.79 with log budget fixed (z = -3.10, p = 0.002). |
-| H2, chi-square (2 x 12) | t = 93.9, r = 11, p < 0.001, Cramér's V = 0.12 (weak). H0 rejected; also with the strict definition. |
+| H2, chi-square (2 x 12) | t = 93.9, r = 11, p < 0.001, H0 rejected; also with the strict definition. |
 | H2, logistic regression, 12 month features (b_m) | Positive and significant: September, October. Negative and significant: June, July (Bonferroni level 0.0042). Same result with and without budget. |
 
 All tests show associations, not causal effects. See the Limitations section of `final_notebook.ipynb`.
